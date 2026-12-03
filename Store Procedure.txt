@@ -1,0 +1,28 @@
+DELIMITER //
+CREATE PROCEDURE sp_editar_cliente(
+    IN p_id_cliente INT,
+    IN p_nombre VARCHAR(100),
+    IN p_apellido VARCHAR(100),
+    IN p_dni VARCHAR(20),
+    IN p_correo VARCHAR(100),
+    IN p_contrasenia VARCHAR(255)
+)
+BEGIN
+    IF p_contrasenia = '' THEN
+        UPDATE clientes 
+        SET nombre = p_nombre, 
+            apellido = p_apellido, 
+            dni = p_dni, 
+            correo = p_correo
+        WHERE id_cliente = p_id_cliente;
+    ELSE
+        UPDATE clientes 
+        SET nombre = p_nombre, 
+            apellido = p_apellido, 
+            dni = p_dni, 
+            correo = p_correo, 
+            contrasenia = p_contrasenia
+        WHERE id_cliente = p_id_cliente;
+    END IF;
+END //
+DELIMITER ;

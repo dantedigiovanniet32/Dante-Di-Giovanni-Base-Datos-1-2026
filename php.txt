@@ -1,0 +1,36 @@
+// ===== EDITAR CLIENTE =====
+// Si se envió el formulario con el botón btn_editar_cliente...
+if (isset($_POST['btn_editar_cliente'])) {
+    // Toma el ID del cliente (desde la sesión o un input oculto) y los datos nuevos.
+    $id_cliente = $_POST['id_cliente'] ?? $_SESSION['cliente_id'];
+    $nombre = $_POST['nombre'];
+    $apellido = $_POST['apellido'];
+    $dni = $_POST['dni'];
+    $correo = $_POST['correo'];
+    $contrasenia = $_POST['contrasenia'] ?? ""; // Opcional: solo se cambia si escribe una nueva.
+    $volver = $_POST['volver'] ?? "perfil";
+
+    // Verifica que el ID y los campos obligatorios no estén vacíos.
+    if (!empty($id_cliente) && $nombre != "" && $apellido != "" && $correo != "") {
+        // Llama al procedimiento almacenado que actualiza el cliente en la BD.
+        $sql = $conexion->query("call sp_editar_cliente('$id_cliente','$nombre','$apellido','$dni','$correo','$contrasenia')");
+        
+        // Libera el resultado del CALL en mysqli.
+        if ($sql) {
+            $conexion->next_result();
+            // Si el cliente editó su propio perfil, actualiza también su nombre en la sesión.
+            if (isset($_SESSION['cliente_id']) && $_SESSION['cliente_id'] == $id_cliente) {
+                $_SESSION['cliente_nombre'] = $nombre;
+            }
+            $_SESSION['mensaje'] = "<div class='alert alert-success'>Datos actualizados correctamente</div>";
+        } else {
+            $_SESSION['mensaje'] = "<div class='alert alert-danger'>No se pudieron actualizar los datos</div>";
+        }
+    } else {
+        $_SESSION['mensaje'] = "<div class='alert alert-danger'>Completa los campos obligatorios</div>";
+    }
+
+    // Redirige de vuelta a la vista correspondiente.
+    header("Location: index.php?vista=" . $volver . "&modo=usuario");
+    exit;
+}
